@@ -5,7 +5,9 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use bluer::{Adapter, Address, DiscoveryFilter, DiscoveryTransport, Session};
+use bluer::{
+    Adapter, Address, DeviceEvent, DeviceProperty, DiscoveryFilter, DiscoveryTransport, Session,
+};
 use futures::StreamExt;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
@@ -63,11 +65,42 @@ impl BleBackend for BluerBackend {
             .await
             .context("cannot set the discovery filter")?;
 
-        // BlueZ keeps devices (and their last RSSI) cached after a scan. Dropping the
-        // targets from the cache makes sure only sightings from this scan count.
-        for (_, address) in &targets {
+        // BlueZ keeps devices (and their last RSSI) cached after a scan. Dropping unpaired
+        // targets from the cache makes sure only sightings from this scan count. Paired
+        // devices must never be removed: that would delete the bond (and the IRK that
+        // resolves the phone's rotating private address). They are followed through their
+        // property-change events instead, so only a fresh RSSI update counts as a sighting.
+        let mut paired_events = Vec::new();
+        let mut paired: HashSet<String> = HashSet::new();
+        for (text, address) in &targets {
+            let Ok(device) = adapter.device(*address) else {
+                continue;
+            };
+            if device.is_paired().await.unwrap_or(false) {
+                if let Ok(events) = device.events().await {
+                    let key = text.clone();
+                    paired_events.push(
+                        events
+                            .filter_map(move |ev| {
+                                let text = key.clone();
+                                async move {
+                                    match ev {
+                                        DeviceEvent::PropertyChanged(DeviceProperty::Rssi(r)) => {
+                                            Some((text, r))
+                                        }
+                                        _ => None,
+                                    }
+                                }
+                            })
+                            .boxed(),
+                    );
+                    paired.insert(text.clone());
+                    continue;
+                }
+            }
             let _ = adapter.remove_device(*address).await;
         }
+        let mut paired_events = futures::stream::select_all(paired_events);
 
         // Discovery stays active for as long as this stream is alive.
         let discovery = adapter
@@ -88,9 +121,24 @@ impl BleBackend for BluerBackend {
                         break;
                     }
                 }
+                Some((text, rssi)) = paired_events.next(), if !paired.is_empty() => {
+                    if seen.insert(text.clone()) {
+                        let name = targets
+                            .iter()
+                            .find(|(t, _)| *t == text)
+                            .and_then(|(_, a)| adapter.device(*a).ok());
+                        let name = match name {
+                            Some(d) => d.name().await.ok().flatten(),
+                            None => None,
+                        };
+                        if tx.send(Advertisement { address: text, name, rssi }).is_err() {
+                            return Ok(());
+                        }
+                    }
+                }
                 _ = ticker.tick() => {
                     for (text, address) in &targets {
-                        if seen.contains(text) {
+                        if seen.contains(text) || paired.contains(text) {
                             continue;
                         }
                         let Ok(device) = adapter.device(*address) else { continue };

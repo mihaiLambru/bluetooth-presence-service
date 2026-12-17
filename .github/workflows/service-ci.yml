@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "service/**"
+      - "custom_components/**"
+      - "tests/**"
       - ".github/workflows/service-ci.yml"
   push:
     branches:
       - main
     paths:
       - "service/**"
+      - "custom_components/**"
+      - "tests/**"
 
 jobs:
   test:
@@ -39,3 +43,13 @@ jobs:
 
       - name: Test
         run: cargo test
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Integration unit tests
+        run: python -m unittest discover -s tests
