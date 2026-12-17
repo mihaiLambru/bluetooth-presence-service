@@ -1,0 +1,49 @@
+[package]
+name = "bt-presence-service"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.75"
+description = "BLE presence scanner exposing a REST/WebSocket API for Home Assistant"
+license = "MIT"
+
+[features]
+default = ["bluetooth"]
+# Real BlueZ backend. Disable (`--no-default-features`) to build and test the
+# rest of the crate on machines without libdbus.
+bluetooth = ["dep:bluer"]
+
+[lib]
+name = "bt_presence"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bt-presence-service"
+path = "src/main.rs"
+required-features = ["bluetooth"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.7", features = ["ws"] }
+bluer = { version = "0.17", features = ["bluetoothd"], optional = true }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+mdns-sd = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "time", "net"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
+tokio-tungstenite = "0.24"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

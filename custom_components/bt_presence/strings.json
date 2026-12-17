@@ -1,0 +1,53 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Bluetooth Presence service",
+        "description": "Enter the address of the bt-presence-service and its API key.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Bluetooth Presence service",
+        "description": "Found a service at {host}:{port}. Enter its API key.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The API key was rejected. Enter the current key.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the service.",
+      "invalid_auth": "The API key was rejected.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This service is already configured.",
+      "cannot_connect": "Cannot reach the service.",
+      "reauth_successful": "The API key was updated."
+    }
+  },
+  "entity": {
+    "select": {
+      "scan_preset": {
+        "state": {
+          "often": "Often (30 s)",
+          "balanced": "Balanced (10 min)",
+          "rarely": "Rarely (1 h)",
+          "never": "Never",
+          "continuous": "Continuous"
+        }
+      }
+    }
+  }
+}
