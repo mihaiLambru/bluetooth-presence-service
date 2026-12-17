@@ -2,7 +2,7 @@
 
 BLE presence scanner for Home Assistant. It scans for the devices in `config.json`
 and exposes their state through a small REST + WebSocket API. The Home Assistant
-integration in `custom_components/bt_presence/` is the client of that API; there is no MQTT.
+integration in `custom_components/bt_presence/` is the client of that API.
 
 ## Build and test
 
@@ -36,7 +36,7 @@ Needs `bluetoothd` on the system D-Bus. Set `RUST_LOG=debug` for more logging.
 }
 ```
 
-Only `devices_list` is required. Old `mqtt_*` keys are ignored.
+Only `devices_list` is required. Unknown keys are ignored.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -88,9 +88,18 @@ A scan runs LE discovery on the default adapter and stops as soon as every reque
 device was seen, or after the timeout. Devices not seen become `not_home`. Scans run one
 at a time; extra requests wait in a short queue.
 
-Differences from the old Python service:
+Other behaviour worth knowing:
 
-- The per-device scan button now scans only that device.
+- The per-device scan button scans only that device.
 - Preset and timeout survive restarts.
 - The first automatic scan runs at startup (unless the preset is `never`).
 - `rssi` and `last_seen` are pushed on every sighting; `not_home` only when it changes.
+- Phones that are paired with the host are never removed from BlueZ, so the bond that resolves
+  their rotating private address is kept. Pair them once with `bluetoothctl` (see below).
+
+## Tracking iPhones
+
+iPhones advertise with a random address that changes regularly. Pair each phone once
+(`bluetoothctl`: `agent DisplayYesNo`, `default-agent`, `pairable on`, `discoverable on`, then
+choose the Pi on the phone and confirm; finally `trust <address>`). BlueZ then resolves the random
+address to the stable one you put in `config.json`.

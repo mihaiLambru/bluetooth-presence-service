@@ -145,7 +145,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn preset_intervals_match_the_python_service() {
+    fn preset_intervals() {
         assert_eq!(ScanPreset::Often.interval_secs(), Some(30));
         assert_eq!(ScanPreset::Balanced.interval_secs(), Some(600));
         assert_eq!(ScanPreset::Rarely.interval_secs(), Some(3600));

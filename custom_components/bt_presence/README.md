@@ -23,10 +23,11 @@ with the host, port (8099) and the `api_key` of the service.
 
 ## Entity ids
 
-New entities request the entity ids of the old MQTT service
-(`device_tracker.bluetooth_presence_service_device_tracker_<address>`,
-`button.bluetooth_presence_service_scan_all`, ...), so automations keep working. Delete the old MQTT
-entities first (Settings > Devices & services > MQTT), or the new ones get a `_2` suffix.
+Entity ids do not depend on the name of the service:
+`device_tracker.bluetooth_presence_service_device_tracker_<address>` (address in lower case with
+underscores), `button.bluetooth_presence_service_scan_all`,
+`button.bluetooth_presence_service_scan_<address>`, `select.bluetooth_presence_service_scan_preset`,
+`number.bluetooth_presence_service_timeout` and `binary_sensor.bluetooth_presence_service_scanning`.
 
 ## Tests
 

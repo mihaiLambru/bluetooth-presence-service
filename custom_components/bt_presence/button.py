@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BtPresenceConfigEntry
 from .api import BtPresenceError
-from .const import LEGACY_ENTITY_PREFIX
+from .const import ENTITY_PREFIX
 from .coordinator import BtPresenceCoordinator
 from .entity import BtPresenceEntity, address_slug
 
@@ -39,7 +39,7 @@ class ScanAllButton(BtPresenceEntity, ButtonEntity):
     def __init__(self, coordinator: BtPresenceCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._service_id}_scan_all"
-        self.entity_id = f"button.{LEGACY_ENTITY_PREFIX}_scan_all"
+        self.entity_id = f"button.{ENTITY_PREFIX}_scan_all"
 
     async def async_press(self) -> None:
         try:
@@ -53,7 +53,7 @@ class ScanDeviceButton(BtPresenceEntity, ButtonEntity):
         super().__init__(coordinator)
         self._address = address
         self._attr_unique_id = f"{self._service_id}_scan_{address_slug(address)}"
-        self.entity_id = f"button.{LEGACY_ENTITY_PREFIX}_scan_{address_slug(address)}"
+        self.entity_id = f"button.{ENTITY_PREFIX}_scan_{address_slug(address)}"
 
     @property
     def name(self) -> str:

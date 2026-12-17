@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BtPresenceConfigEntry
-from .const import LEGACY_ENTITY_PREFIX
+from .const import ENTITY_PREFIX
 from .coordinator import BtPresenceCoordinator
 from .entity import BtPresenceEntity, address_slug
 
@@ -46,7 +46,7 @@ class BtPresenceTracker(BtPresenceEntity, ScannerEntity):
         # `_attr_unique_id`. With a bonded phone BlueZ reports the stable identity address.
         self._attr_mac_address = address.lower()
         self.entity_id = (
-            f"device_tracker.{LEGACY_ENTITY_PREFIX}_device_tracker_{address_slug(address)}"
+            f"device_tracker.{ENTITY_PREFIX}_device_tracker_{address_slug(address)}"
         )
 
     @property

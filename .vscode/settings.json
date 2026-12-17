@@ -1,9 +1,0 @@
-{
-	"python.analysis.typeCheckingMode": "strict",
-	"notebook.defaultFormatter": "anysphere.cursorpyright",
-	"editor.defaultFormatter": "anysphere.cursorpyright",
-	"cursorpyright.analysis.typeCheckingMode": "strict",
-	"[python]": {
-		"editor.defaultFormatter": "charliermarsh.ruff"
-	}
-}

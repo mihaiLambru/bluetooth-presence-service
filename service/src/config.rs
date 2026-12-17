@@ -50,7 +50,7 @@ pub struct Config {
 }
 
 impl Config {
-    /// Parses `config.json`. Unknown keys (such as the old `mqtt_*` ones) are ignored.
+    /// Parses `config.json`. Unknown keys are ignored.
     pub fn from_json(json: &str) -> Result<Config> {
         let raw: RawConfig = serde_json::from_str(json).context("invalid config JSON")?;
 
@@ -159,14 +159,11 @@ mod tests {
     }
 
     #[test]
-    fn applies_defaults_and_ignores_legacy_mqtt_keys() {
+    fn applies_defaults_and_ignores_unknown_keys() {
         let config = Config::from_json(
             r#"{
                 "devices_list": ["AC:DF:A1:C3:80:E3"],
-                "mqtt_host": "localhost",
-                "mqtt_port": 1883,
-                "mqtt_username": "u",
-                "mqtt_password": "p"
+                "some_other_key": "ignored"
             }"#,
         )
         .unwrap();

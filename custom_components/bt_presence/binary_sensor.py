@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BtPresenceConfigEntry
-from .const import LEGACY_ENTITY_PREFIX
+from .const import ENTITY_PREFIX
 from .coordinator import BtPresenceCoordinator
 from .entity import BtPresenceEntity
 
@@ -26,7 +26,7 @@ class ScanningSensor(BtPresenceEntity, BinarySensorEntity):
     def __init__(self, coordinator: BtPresenceCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._service_id}_scanning"
-        self.entity_id = f"binary_sensor.{LEGACY_ENTITY_PREFIX}_scanning"
+        self.entity_id = f"binary_sensor.{ENTITY_PREFIX}_scanning"
 
     @property
     def is_on(self) -> bool:

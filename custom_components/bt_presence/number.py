@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BtPresenceConfigEntry
 from .api import BtPresenceError
-from .const import LEGACY_ENTITY_PREFIX
+from .const import ENTITY_PREFIX
 from .coordinator import BtPresenceCoordinator
 from .entity import BtPresenceEntity
 
@@ -36,7 +36,7 @@ class ScanTimeoutNumber(BtPresenceEntity, NumberEntity):
     def __init__(self, coordinator: BtPresenceCoordinator) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{self._service_id}_scan_timeout"
-        self.entity_id = f"number.{LEGACY_ENTITY_PREFIX}_timeout"
+        self.entity_id = f"number.{ENTITY_PREFIX}_timeout"
 
     @property
     def native_value(self) -> float:
